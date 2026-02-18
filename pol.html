@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muminji Ward – Results Analysis Dashboard</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f2f5;
+    color: #1a1a1a;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Header */
+.header {
+    background: linear-gradient(135deg, #0B3D2E 0%, #1a6b4e 100%);
+    color: white;
+    padding: 30px 20px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.stat-card {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.stat-card .label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-bottom: 5px;
+}
+
+.stat-card .value {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.stat-card .sub-value {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-top: 5px;
+}
+
+.comparison-bar {
+    height: 10px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 5px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+.comparison-fill {
+    height: 100%;
+    background: #ffc107;
+    border-radius: 5px;
+    transition: width 0.3s;
+}
+
+/* Filters */
+.filters {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.search-box {
+    flex: 2;
+    min-width: 300px;
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 30px;
+    font-size: 1rem;
+    transition: all 0.3s;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: #0B3D2E;
+}
+
+.filter-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 30px;
+    background: #f0f2f5;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.filter-btn.active {
+    background: #0B3D2E;
+    color: white;
+}
+
+.filter-btn.warning {
+    background: #ffc107;
+    color: #000;
+}
+
+.filter-btn.critical {
+    background: #dc3545;
+    color: white;
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.tab {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 30px;
+    background: white;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: all 0.3s;
+}
+
+.tab.active {
+    background: #0B3D2E;
+    color: white;
+}
+
+.tab .count {
+    background: rgba(0,0,0,0.1);
+    padding: 3px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+    font-size: 0.8rem;
+}
+
+.tab.active .count {
+    background: rgba(255,255,255,0.2);
+}
+
+/* Dashboard Grid */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+@media (max-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Summary Cards */
+.summary-card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    margin-bottom: 25px;
+}
+
+.summary-title {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    color: #0B3D2E;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Vote Comparison */
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.comparison-table th {
+    text-align: left;
+    padding: 12px 10px;
+    background: #f8f9fa;
+    color: #666;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.comparison-table td {
+    padding: 15px 10px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.station-name {
+    font-weight: 600;
+    color: #0B3D2E;
+}
+
+.vote-numbers {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.registered-badge, .cast-badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.registered-badge {
+    background: #e9f2ff;
+    color: #0B3D2E;
+}
+
+.cast-badge {
+    background: #e6ffe6;
+    color: #28a745;
+}
+
+.difference-badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.difference-badge.over {
+    background: #dc3545;
+    color: white;
+}
+
+.difference-badge.under {
+    background: #ffc107;
+    color: #000;
+}
+
+.difference-badge.equal {
+    background: #28a745;
+    color: white;
+}
+
+/* Progress Bar */
+.progress-container {
+    width: 150px;
+    height: 8px;
+    background: #f0f2f5;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #0B3D2E;
+    border-radius: 4px;
+    transition: width 0.3s;
+}
+
+.progress-bar.over {
+    background: #dc3545;
+}
+
+/* Station Cards */
+.station-card {
+    background: white;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    overflow: hidden;
+    border: 1px solid #e0e0e0;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.station-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.station-header {
+    padding: 15px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8f9fa;
+    border-bottom: 2px solid transparent;
+}
+
+.station-header.normal {
+    border-bottom-color: #28a745;
+}
+
+.station-header.warning {
+    border-bottom-color: #ffc107;
+    background: #fff9e6;
+}
+
+.station-header.critical {
+    border-bottom-color: #dc3545;
+    background: #ffe6e6;
+}
+
+.station-info h3 {
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.station-meta {
+    display: flex;
+    gap: 20px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.irregularity-indicator {
+    font-size: 1.5rem;
+}
+
+.station-details {
+    padding: 20px;
+    display: none;
+    background: white;
+}
+
+.station-details.expanded {
+    display: block;
+}
+
+/* Agent Info */
+.agent-profile {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.agent-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #0B3D2E;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.agent-details {
+    flex: 1;
+}
+
+.agent-name {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.agent-email, .agent-phone {
+    font-size: 0.85rem;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.agent-email {
+    color: #666;
+}
+
+.agent-phone {
+    color: #0B3D2E;
+    font-weight: 500;
+}
+
+.agent-stats {
+    display: flex;
+    gap: 15px;
+    margin-top: 8px;
+    font-size: 0.9rem;
+    flex-wrap: wrap;
+}
+
+/* Irregularities List */
+.irregularities-list {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #fff3cd;
+}
+
+.irregularities-list.critical {
+    background: #f8d7da;
+}
+
+.irregularity-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.irregularity-item:last-child {
+    border-bottom: none;
+}
+
+.irregularity-icon {
+    font-size: 1.1rem;
+}
+
+/* Agent Cards */
+.agent-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid #e0e0e0;
+    transition: all 0.3s;
+}
+
+.agent-card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.agent-card.critical {
+    border-left: 4px solid #dc3545;
+}
+
+.agent-card.warning {
+    border-left: 4px solid #ffc107;
+}
+
+.agent-card.normal {
+    border-left: 4px solid #28a745;
+}
+
+.agent-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.agent-large-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #0B3D2E;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.agent-header-info h3 {
+    font-size: 1.2rem;
+    margin-bottom: 3px;
+}
+
+.agent-header-info p {
+    color: #666;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 2px;
+}
+
+.agent-station {
+    background: #f0f2f5;
+    padding: 10px;
+    border-radius: 10px;
+    margin: 15px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.agent-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 15px 0;
+    text-align: center;
+}
+
+.metric {
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.metric .value {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #0B3D2E;
+}
+
+.metric .label {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+/* Charts */
+.chart-container {
+    height: 300px;
+    margin: 20px 0;
+    position: relative;
+}
+
+.bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 15px;
+    height: 250px;
+    margin-top: 30px;
+}
+
+.bar-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.bar {
+    width: 100%;
+    background: #0B3D2E;
+    border-radius: 8px 8px 0 0;
+    transition: height 0.3s;
+    min-height: 4px;
+    position: relative;
+}
+
+.bar.over {
+    background: #dc3545;
+}
+
+.bar-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Tooltip */
+[data-tooltip] {
+    position: relative;
+    cursor: help;
+}
+
+[data-tooltip]:before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 12px;
+    background: #333;
+    color: white;
+    font-size: 0.8rem;
+    border-radius: 5px;
+    white-space: nowrap;
+    display: none;
+    z-index: 1000;
+    margin-bottom: 5px;
+}
+
+[data-tooltip]:hover:before {
+    display: block;
+}
+
+/* Loading */
+.loading {
+    text-align: center;
+    padding: 60px;
+    color: #666;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #0B3D2E;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Phone Number Styles */
+.contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.phone-display {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+    color: #0B3D2E;
+    background: #e9f2ff;
+    padding: 2px 8px;
+    border-radius: 15px;
+    width: fit-content;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header h1 {
+        font-size: 1.8rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .vote-numbers {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+    
+    .progress-container {
+        width: 100%;
+    }
+}
+
+.text-danger { color: #dc3545; }
+.text-warning { color: #ffc107; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header with overall comparison -->
+    <div class="header">
+        <h1>
+            <span>🗳️ Muminji Ward</span>
+            <span style="font-size: 1rem; background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 30px;">
+                Vote Comparison Dashboard
+            </span>
+        </h1>
+        <p>Real-time analysis of registered vs cast votes with irregularity tracking</p>
+        
+        <div class="stats-grid" id="overallStats">
+            <div class="stat-card">
+                <div class="label">Total Registered Voters</div>
+                <div class="value" id="totalRegistered">0</div>
+                <div class="comparison-bar">
+                    <div class="comparison-fill" id="registeredBar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Total Votes Cast</div>
+                <div class="value" id="totalCast">0</div>
+                <div class="sub-value" id="castPercentage">0% turnout</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Vote Difference</div>
+                <div class="value" id="voteDifference">0</div>
+                <div class="sub-value" id="differenceStatus">Equal</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Stations with Issues</div>
+                <div class="value" id="stationsWithIssues">0</div>
+                <div class="sub-value">
+                    <span id="criticalCount">0 critical</span> · 
+                    <span id="warningCount">0 warning</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="filters">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Search polling station, agent name, email or phone...">
+        </div>
+        <div class="filter-group">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn critical" data-filter="critical">🚨 Critical</button>
+            <button class="filter-btn warning" data-filter="warning">⚠️ Warnings</button>
+            <button class="filter-btn" data-filter="over">📈 Over-voting</button>
+            <button class="filter-btn" data-filter="under">📉 Low turnout</button>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab active" data-tab="comparison">
+            📊 Vote Comparison
+            <span class="count" id="comparisonCount">0</span>
+        </button>
+        <button class="tab" data-tab="stations">
+            🏢 By Station
+            <span class="count" id="stationsCount">0</span>
+        </button>
+        <button class="tab" data-tab="agents">
+            👤 By Agent
+            <span class="count" id="agentsCount">0</span>
+        </button>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Loading election data...</p>
+    </div>
+
+    <!-- Comparison View -->
+    <div id="comparisonView" class="dashboard-grid">
+        <!-- Left Column: Vote Comparison Table -->
+        <div class="summary-card">
+            <div class="summary-title">
+                <span>📋 Registered vs Cast Votes by Station</span>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="comparison-table" id="comparisonTable">
+                    <thead>
+                        <tr>
+                            <th>Polling Station</th>
+                            <th>Agent Contact</th>
+                            <th>Registered</th>
+                            <th>Cast</th>
+                            <th>Difference</th>
+                            <th>Turnout</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonBody">
+                        <!-- Dynamically populated -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Right Column: Charts and Summary -->
+        <div>
+            <!-- Vote Distribution Chart -->
+            <div class="summary-card">
+                <div class="summary-title">📊 Vote Distribution</div>
+                <div class="bar-chart" id="voteChart"></div>
+            </div>
+
+            <!-- Irregularity Summary -->
+            <div class="summary-card">
+                <div class="summary-title">⚠️ Irregularity Hotspots</div>
+                <div id="irregularitySummary"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stations View -->
+    <div id="stationsView" style="display: none;">
+        <div class="summary-card">
+            <div class="summary-title">🏢 Polling Stations Analysis</div>
+            <div id="stationsList"></div>
+        </div>
+    </div>
+
+    <!-- Agents View -->
+    <div id="agentsView" style="display: none;">
+        <div class="summary-card">
+            <div class="summary-title">👤 Agent Performance & Irregularities</div>
+            <div id="agentsList"></div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { 
+    getFirestore, 
+    collection, 
+    getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Firebase config
+const firebaseConfig = {
+    apiKey: "AIzaSyCJEJGa_GBufklAc7gl9-TjjBbpxao7_J8",
+    authDomain: "tallying-9df93.firebaseapp.com",
+    projectId: "tallying-9df93",
+    storageBucket: "tallying-9df93.firebasestorage.app",
+    messagingSenderId: "753383473885",
+    appId: "1:753383473885:web:233b745b693f3af1985134"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Data stores
+let allResults = [];
+let allAgents = [];
+let pollingStations = [];
+let currentFilter = 'all';
+let currentSearch = '';
+let currentTab = 'comparison';
+
+// Initialize
+async function init() {
+    try {
+        document.getElementById("loading").style.display = "block";
+        
+        await Promise.all([
+            loadPollingStations(),
+            loadAgents(),
+            loadResults()
+        ]);
+        
+        // Create agent lookup map for performance
+        window.agentMap = {};
+        allAgents.forEach(agent => {
+            window.agentMap[agent.stationId] = agent;
+        });
+        
+        console.log("Loaded agents:", allAgents);
+        console.log("Loaded results:", allResults);
+        
+        document.getElementById("loading").style.display = "none";
+        renderView();
+    } catch (error) {
+        console.error("Initialization error:", error);
+        document.getElementById("loading").innerHTML = `
+            <div style="color: #dc3545;">
+                <h3>Error Loading Data</h3>
+                <p>${error.message}</p>
+            </div>
+        `;
+    }
+}
+
+// Load polling stations
+async function loadPollingStations() {
+    pollingStations = [
+        {id:"MM001", name:"Kivue Primary School", voters:686},
+        {id:"MM002", name:"Mbarwari Primary School", voters:586},
+        {id:"MM003", name:"Cieria Primary School", voters:492},
+        {id:"MM004", name:"Ndutori Primary School", voters:486},
+        {id:"MM005", name:"Michegethiu Primary School", voters:471},
+        {id:"MM006", name:"Gangara Primary School A", voters:469},
+        {id:"MM007", name:"Gangara Primary School B", voters:469},
+        {id:"MM008", name:"Nguthi Primary School", voters:441},
+        {id:"MM009", name:"Kiamungongo Primary School", voters:435},
+        {id:"MM010", name:"Itiira Primary School A", voters:417},
+        {id:"MM011", name:"Itiira Primary School B", voters:416},
+        {id:"MM012", name:"Karimari Primary School", voters:404},
+        {id:"MM013", name:"Ngiirî Primary School A", voters:402},
+        {id:"MM014", name:"Ngiirî Primary School B", voters:401},
+        {id:"MM015", name:"Karambari Primary School", voters:386},
+        {id:"MM016", name:"Kirie Primary School A", voters:377},
+        {id:"MM017", name:"Kirie Primary School B", voters:377},
+        {id:"MM018", name:"Gatakari Primary School", voters:338},
+        {id:"MM019", name:"Rwagori Primary School", voters:278},
+        {id:"MM020", name:"Mukororia Primary School", voters:272},
+        {id:"MM021", name:"Kavui Primary School", voters:232},
+        {id:"MM022", name:"Kandomba Primary School", voters:229},
+        {id:"MM023", name:"Gatothia Primary School", voters:164},
+        {id:"MM024", name:"Kianjogu Primary School", voters:148},
+        {id:"MM025", name:"Kathutheri Primary School", voters:142},
+        {id:"MM026", name:"Mianjatiri Primary School", voters:131}
+    ];
+}
+
+// Load agents from Firestore
+async function loadAgents() {
+    try {
+        allAgents = [];
+        const agentsRef = collection(db, "agents");
+        const agentsSnapshot = await getDocs(agentsRef);
+
+        agentsSnapshot.forEach((doc) => {
+            const agentData = doc.data();
+            
+            // Debug log to see what fields are coming from Firebase
+            console.log("Agent raw data:", agentData);
+            
+            // Get phone number - try different possible field names
+            let phone = 'No phone';
+            if (agentData.phone) phone = agentData.phone;
+            else if (agentData.phoneNumber) phone = agentData.phoneNumber;
+            else if (agentData.mobile) phone = agentData.mobile;
+            else if (agentData.contact) phone = agentData.contact;
+            
+            // Format phone number if it exists and is valid
+            if (phone && phone !== 'No phone') {
+                // Format as 07XX XXX XXX for better readability
+                const cleaned = phone.replace(/\s+/g, '');
+                if (cleaned.length === 10) {
+                    phone = cleaned.slice(0, 3) + ' ' + cleaned.slice(3, 6) + ' ' + cleaned.slice(6);
+                }
+            }
+            
+            allAgents.push({
+                uid: doc.id,
+                fullName: agentData.fullName || 'Unknown Agent',
+                email: agentData.email || 'No email',
+                phone: phone,
+                stationId: agentData.stationId,
+                stationName: agentData.stationName || 'Unknown Station',
+                createdAt: agentData.createdAt
+            });
+        });
+
+        console.log("Loaded agents with phones:", allAgents);
+        
+    } catch (error) {
+        console.error("Error loading agents:", error);
+        throw error;
+    }
+}
+
+// Load results from Firestore
+async function loadResults() {
+    try {
+        allResults = [];
+        
+        const resultsRef = collection(db, "results");
+        const resultsSnapshot = await getDocs(resultsRef);
+        
+        resultsSnapshot.forEach((doc) => {
+            const resultData = doc.data();
+            allResults.push({
+                id: doc.id,
+                stationId: doc.id,
+                stationName: resultData.stationName || 'Unknown Station',
+                registeredVoters: resultData.registeredVoters || 0,
+                votes: resultData.votes || {},
+                rejected: resultData.rejected || 0,
+                totalValid: resultData.totalValid || 0,
+                totalCast: resultData.totalCast || 0,
+                turnout: resultData.turnout || 0,
+                status: resultData.status || 'normal',
+                irregularities: resultData.irregularities || [],
+                submittedAt: resultData.submittedAt,
+                submittedBy: resultData.submittedBy
+            });
+        });
+        
+        console.log(`Loaded ${allResults.length} results:`, allResults);
+        
+    } catch (error) {
+        console.error("Error loading results:", error);
+        throw error;
+    }
+}
+
+// Find agent for a station
+function findAgentForStation(stationId) {
+    if (!stationId) return null;
+    return window.agentMap?.[stationId] || null;
+}
+
+// Get station data
+function getStationData(stationId) {
+    return pollingStations.find(s => s.id === stationId) || { 
+        name: "Unknown Station", 
+        voters: 0 
+    };
+}
+
+// Calculate vote difference
+function calculateDifference(registered, cast) {
+    return cast - registered;
+}
+
+// Get irregularity status
+function getIrregularityStatus(result) {
+    if (!result) return 'normal';
+    if (result.status === 'critical') return 'critical';
+    if (result.status === 'warning') return 'warning';
+    if (result.irregularities && result.irregularities.length > 0) return 'warning';
+    return 'normal';
+}
+
+// Filter results
+function filterResults(results) {
+    return results.filter(result => {
+        const station = getStationData(result.stationId);
+        const agent = findAgentForStation(result.stationId);
+        const diff = calculateDifference(station.voters, result.totalCast || 0);
+        
+        // Search filter
+        if (currentSearch) {
+            const searchTerm = currentSearch.toLowerCase();
+            const matchesStation = station.name?.toLowerCase().includes(searchTerm);
+            const matchesAgent = agent?.fullName?.toLowerCase().includes(searchTerm);
+            const matchesAgentEmail = agent?.email?.toLowerCase().includes(searchTerm);
+            const matchesAgentPhone = agent?.phone?.toLowerCase().includes(searchTerm);
+            
+            if (!matchesStation && !matchesAgent && !matchesAgentEmail && !matchesAgentPhone) return false;
+        }
+        
+        // Status filter
+        switch(currentFilter) {
+            case 'critical':
+                return getIrregularityStatus(result) === 'critical';
+            case 'warning':
+                return getIrregularityStatus(result) === 'warning';
+            case 'over':
+                return diff > 0;
+            case 'under':
+                return diff < 0 && result.totalCast > 0;
+            default:
+                return true;
+        }
+    });
+}
+
+// Update overall stats
+function updateOverallStats() {
+    const totalRegistered = pollingStations.reduce((sum, s) => sum + s.voters, 0);
+    const totalCast = allResults.reduce((sum, r) => sum + (r.totalCast || 0), 0);
+    const diff = totalCast - totalRegistered;
+    const turnout = totalRegistered ? ((totalCast / totalRegistered) * 100).toFixed(1) : 0;
+    
+    document.getElementById("totalRegistered").textContent = totalRegistered.toLocaleString();
+    document.getElementById("totalCast").textContent = totalCast.toLocaleString();
+    document.getElementById("castPercentage").textContent = `${turnout}% turnout`;
+    document.getElementById("voteDifference").textContent = (diff > 0 ? '+' : '') + diff.toLocaleString();
+    
+    const diffStatus = diff > 0 ? 'Over-voting' : diff < 0 ? 'Under-voting' : 'Equal';
+    document.getElementById("differenceStatus").textContent = diffStatus;
+    document.getElementById("registeredBar").style.width = totalRegistered ? `${(totalCast / totalRegistered) * 100}%` : '0%';
+    
+    const critical = allResults.filter(r => getIrregularityStatus(r) === 'critical').length;
+    const warning = allResults.filter(r => getIrregularityStatus(r) === 'warning').length;
+    
+    document.getElementById("stationsWithIssues").textContent = critical + warning;
+    document.getElementById("criticalCount").textContent = critical + ' critical';
+    document.getElementById("warningCount").textContent = warning + ' warning';
+    
+    document.getElementById("comparisonCount").textContent = allResults.length;
+    document.getElementById("stationsCount").textContent = allResults.length;
+    document.getElementById("agentsCount").textContent = allAgents.length;
+}
+
+// Render comparison view
+function renderComparison() {
+    const filtered = filterResults(allResults);
+    const tbody = document.getElementById("comparisonBody");
+    
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px;">No results match your criteria</td></tr>';
+    } else {
+        tbody.innerHTML = filtered.map(result => {
+            const station = getStationData(result.stationId);
+            const agent = findAgentForStation(result.stationId);
+            const registered = station.voters;
+            const cast = result.totalCast || 0;
+            const diff = calculateDifference(registered, cast);
+            const turnout = registered ? ((cast / registered) * 100).toFixed(1) : 0;
+            const status = getIrregularityStatus(result);
+            
+            const diffClass = diff > 0 ? 'over' : diff < 0 ? 'under' : 'equal';
+            const diffText = diff > 0 ? `+${diff}` : diff;
+            
+            return `
+                <tr>
+                    <td>
+                        <div class="station-name">${station.name}</div>
+                        <div style="font-size:0.8rem; color:#666;">${result.stationId}</div>
+                    </td>
+                    <td>
+                        ${agent ? `
+                            <div class="contact-info">
+                                <strong>${agent.fullName}</strong>
+                                <div style="font-size:0.8rem; color:#666;">📧 ${agent.email}</div>
+                                <div class="phone-display">📞 ${agent.phone}</div>
+                            </div>
+                        ` : '<span style="color:#999; font-style:italic;">No agent assigned</span>'}
+                    </td>
+                    <td><span class="registered-badge">${registered.toLocaleString()}</span></td>
+                    <td><span class="cast-badge">${cast.toLocaleString()}</span></td>
+                    <td>
+                        <span class="difference-badge ${diffClass}">${diffText}</span>
+                    </td>
+                    <td>
+                        <div class="progress-container">
+                            <div class="progress-bar ${diff > 0 ? 'over' : ''}" 
+                                 style="width: ${Math.min(turnout, 100)}%"></div>
+                        </div>
+                        <div style="font-size:0.8rem; margin-top:5px;">${turnout}%</div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+    
+    // Render chart
+    renderVoteChart(filtered.slice(0, 10));
+    
+    // Render irregularity summary
+    renderIrregularitySummary();
+}
+
+// Render vote chart
+function renderVoteChart(results) {
+    const chart = document.getElementById("voteChart");
+    
+    if (results.length === 0) {
+        chart.innerHTML = '<p style="text-align:center; color:#666;">No data to display</p>';
+        return;
+    }
+    
+    const maxVotes = Math.max(...results.map(r => Math.max(
+        getStationData(r.stationId).voters, 
+        r.totalCast || 0
+    )), 1);
+    
+    chart.innerHTML = results.map(result => {
+        const station = getStationData(result.stationId);
+        const registered = station.voters;
+        const cast = result.totalCast || 0;
+        const regHeight = (registered / maxVotes) * 200;
+        const castHeight = (cast / maxVotes) * 200;
+        
+        return `
+            <div class="bar-item">
+                <div style="display: flex; gap: 4px; width: 100%; height: 200px; align-items: flex-end;">
+                    <div class="bar" style="height: ${regHeight}px; background: #0B3D2E;" 
+                         data-tooltip="Registered: ${registered}"></div>
+                    <div class="bar ${cast > registered ? 'over' : ''}" 
+                         style="height: ${castHeight}px; background: ${cast > registered ? '#dc3545' : '#28a745'};"
+                         data-tooltip="Cast: ${cast}"></div>
+                </div>
+                <div class="bar-label">${station.name.split(' ').slice(0,2).join(' ')}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Render irregularity summary
+function renderIrregularitySummary() {
+    const summary = document.getElementById("irregularitySummary");
+    const critical = allResults.filter(r => getIrregularityStatus(r) === 'critical');
+    const warning = allResults.filter(r => getIrregularityStatus(r) === 'warning');
+    
+    if (critical.length === 0 && warning.length === 0) {
+        summary.innerHTML = '<p style="text-align:center; color:#28a745; padding:20px;">✅ No irregularities detected</p>';
+        return;
+    }
+    
+    summary.innerHTML = `
+        ${critical.length > 0 ? `
+            <div style="margin-bottom:20px;">
+                <h4 style="margin-bottom:10px; color:#dc3545;">🚨 Critical Issues (${critical.length})</h4>
+                ${critical.map(r => {
+                    const station = getStationData(r.stationId);
+                    const agent = findAgentForStation(r.stationId);
+                    return `
+                        <div class="station-card" style="margin-bottom:10px;">
+                            <div class="station-header critical">
+                                <div>
+                                    <strong>${station.name}</strong>
+                                    <div style="font-size:0.8rem;">
+                                        Agent: ${agent?.fullName || 'Unknown'} | 📞 ${agent?.phone || 'No phone'}
+                                    </div>
+                                </div>
+                                <span>🚨</span>
+                            </div>
+                            <div class="irregularities-list critical">
+                                ${(r.irregularities || ['Critical irregularities detected']).map(i => `
+                                    <div class="irregularity-item">
+                                        <span class="irregularity-icon">🚨</span>
+                                        <span>${i}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        ` : ''}
+        
+        ${warning.length > 0 ? `
+            <div>
+                <h4 style="margin-bottom:10px; color:#ffc107;">⚠️ Warnings (${warning.length})</h4>
+                ${warning.map(r => {
+                    const station = getStationData(r.stationId);
+                    const agent = findAgentForStation(r.stationId);
+                    return `
+                        <div class="station-card" style="margin-bottom:10px;">
+                            <div class="station-header warning">
+                                <div>
+                                    <strong>${station.name}</strong>
+                                    <div style="font-size:0.8rem;">
+                                        Agent: ${agent?.fullName || 'Unknown'} | 📞 ${agent?.phone || 'No phone'}
+                                    </div>
+                                </div>
+                                <span>⚠️</span>
+                            </div>
+                            <div class="irregularities-list">
+                                ${(r.irregularities || ['Warning signs detected']).map(i => `
+                                    <div class="irregularity-item">
+                                        <span class="irregularity-icon">⚠️</span>
+                                        <span>${i}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        ` : ''}
+    `;
+}
+
+// Render stations view
+function renderStations() {
+    const filtered = filterResults(allResults);
+    const list = document.getElementById("stationsList");
+    
+    if (filtered.length === 0) {
+        list.innerHTML = '<p style="text-align:center; padding:40px; color:#666;">No stations match your criteria</p>';
+        return;
+    }
+    
+    list.innerHTML = filtered.map(result => {
+        const station = getStationData(result.stationId);
+        const agent = findAgentForStation(result.stationId);
+        const registered = station.voters;
+        const cast = result.totalCast || 0;
+        const diff = calculateDifference(registered, cast);
+        const status = getIrregularityStatus(result);
+        
+        return `
+            <div class="station-card">
+                <div class="station-header ${status}" onclick="this.nextElementSibling.classList.toggle('expanded')">
+                    <div class="station-info">
+                        <h3>${station.name}</h3>
+                        <div class="station-meta">
+                            <span>📋 ID: ${result.stationId}</span>
+                            <span>👤 Agent: ${agent?.fullName || 'Not assigned'}</span>
+                        </div>
+                    </div>
+                    <div class="irregularity-indicator">
+                        ${status === 'critical' ? '🚨' : status === 'warning' ? '⚠️' : '✅'}
+                    </div>
+                </div>
+                
+                <div class="station-details">
+                    <div class="agent-profile">
+                        <div class="agent-avatar">
+                            ${agent?.fullName ? agent.fullName.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase() : 'AG'}
+                        </div>
+                        <div class="agent-details">
+                            <div class="agent-name">${agent?.fullName || 'Unknown Agent'}</div>
+                            <div class="agent-email">📧 ${agent?.email || 'No email'}</div>
+                            <div class="agent-phone">📞 ${agent?.phone || 'No phone'}</div>
+                            <div class="agent-stats">
+                                <span>📧 ${agent?.email || 'No email'}</span>
+                                <span>📞 ${agent?.phone || 'No phone'}</span>
+                                <span>🕒 ${result.submittedAt ? new Date(result.submittedAt.seconds * 1000).toLocaleString() : '-'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(3,1fr); gap:15px; margin:15px 0;">
+                        <div class="metric">
+                            <div class="value">${registered.toLocaleString()}</div>
+                            <div class="label">Registered</div>
+                        </div>
+                        <div class="metric">
+                            <div class="value">${cast.toLocaleString()}</div>
+                            <div class="label">Cast</div>
+                        </div>
+                        <div class="metric">
+                            <div class="value ${diff > 0 ? 'text-danger' : diff < 0 ? 'text-warning' : ''}">
+                                ${diff > 0 ? '+' : ''}${diff}
+                            </div>
+                            <div class="label">Difference</div>
+                        </div>
+                    </div>
+                    
+                    ${result.irregularities && result.irregularities.length > 0 ? `
+                        <div class="irregularities-list ${status}">
+                            <strong style="display:block; margin-bottom:10px;">⚠️ Irregularities:</strong>
+                            ${result.irregularities.map(irr => `
+                                <div class="irregularity-item">
+                                    <span class="irregularity-icon">${status === 'critical' ? '🚨' : '⚠️'}</span>
+                                    <span>${irr}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Render agents view
+function renderAgents() {
+    // Group results by agent using stationId
+    const agentResults = {};
+    
+    // Initialize all agents
+    allAgents.forEach(agent => {
+        agentResults[agent.uid] = {
+            agent,
+            stations: [],
+            totalIrregularities: 0,
+            criticalCount: 0,
+            warningCount: 0,
+            totalRegistered: 0,
+            totalCast: 0
+        };
+    });
+    
+    // Add results to agents
+    allResults.forEach(result => {
+        const agent = findAgentForStation(result.stationId);
+        if (agent && agentResults[agent.uid]) {
+            const station = getStationData(result.stationId);
+            agentResults[agent.uid].stations.push({
+                ...result,
+                stationData: station
+            });
+            agentResults[agent.uid].totalRegistered += station.voters;
+            agentResults[agent.uid].totalCast += result.totalCast || 0;
+            
+            const status = getIrregularityStatus(result);
+            if (status === 'critical') {
+                agentResults[agent.uid].criticalCount++;
+                agentResults[agent.uid].totalIrregularities += result.irregularities?.length || 1;
+            } else if (status === 'warning') {
+                agentResults[agent.uid].warningCount++;
+                agentResults[agent.uid].totalIrregularities += result.irregularities?.length || 1;
+            }
+        }
+    });
+    
+    const list = document.getElementById("agentsList");
+    const agentsArray = Object.values(agentResults).filter(a => a.stations.length > 0);
+    
+    if (agentsArray.length === 0) {
+        list.innerHTML = '<p style="text-align:center; padding:40px; color:#666;">No agents have submitted results yet</p>';
+        return;
+    }
+    
+    // Filter agents
+    const filteredAgents = agentsArray.filter(a => {
+        if (currentSearch) {
+            const term = currentSearch.toLowerCase();
+            return a.agent.fullName?.toLowerCase().includes(term) ||
+                   a.agent.email?.toLowerCase().includes(term) ||
+                   a.agent.phone?.toLowerCase().includes(term);
+        }
+        
+        switch(currentFilter) {
+            case 'critical':
+                return a.criticalCount > 0;
+            case 'warning':
+                return a.warningCount > 0;
+            default:
+                return true;
+        }
+    });
+    
+    list.innerHTML = filteredAgents.map(agentData => {
+        const { agent, stations, criticalCount, warningCount, totalRegistered, totalCast } = agentData;
+        const status = criticalCount > 0 ? 'critical' : warningCount > 0 ? 'warning' : 'normal';
+        const initials = agent.fullName?.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase() || 'AG';
+        const diff = totalCast - totalRegistered;
+        
+        return `
+            <div class="agent-card ${status}">
+                <div class="agent-header">
+                    <div class="agent-large-avatar">${initials}</div>
+                    <div class="agent-header-info">
+                        <h3>${agent.fullName}</h3>
+                        <p>📧 ${agent.email}</p>
+                        <p>📞 ${agent.phone}</p>
+                        <p style="font-size:0.8rem;">Station: ${agent.stationName}</p>
+                    </div>
+                    <div style="margin-left: auto; font-size:1.5rem;">
+                        ${criticalCount > 0 ? '🚨' : warningCount > 0 ? '⚠️' : '✅'}
+                    </div>
+                </div>
+                
+                <div class="agent-metrics">
+                    <div class="metric">
+                        <div class="value">${stations.length}</div>
+                        <div class="label">Submissions</div>
+                    </div>
+                    <div class="metric">
+                        <div class="value">${totalCast.toLocaleString()}</div>
+                        <div class="label">Total Votes</div>
+                    </div>
+                    <div class="metric">
+                        <div class="value ${diff > 0 ? 'text-danger' : diff < 0 ? 'text-warning' : ''}">
+                            ${diff > 0 ? '+' : ''}${diff}
+                        </div>
+                        <div class="label">Difference</div>
+                    </div>
+                </div>
+                
+                <div style="margin:15px 0;">
+                    <strong>Submitted Stations:</strong>
+                </div>
+                
+                ${stations.map(result => {
+                    const registered = result.stationData.voters;
+                    const cast = result.totalCast || 0;
+                    const stationDiff = cast - registered;
+                    const stationStatus = getIrregularityStatus(result);
+                    
+                    return `
+                        <div class="agent-station">
+                            <div>
+                                <strong>${result.stationData.name}</strong>
+                                <div style="font-size:0.8rem; color:#666;">
+                                    Reg: ${registered} | Cast: ${cast}
+                                </div>
+                            </div>
+                            <div>
+                                <span class="difference-badge ${stationDiff > 0 ? 'over' : stationDiff < 0 ? 'under' : 'equal'}">
+                                    ${stationDiff > 0 ? '+' : ''}${stationDiff}
+                                </span>
+                                ${stationStatus !== 'normal' ? `
+                                    <span style="margin-left:5px;">${stationStatus === 'critical' ? '🚨' : '⚠️'}</span>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+                
+                ${(criticalCount > 0 || warningCount > 0) ? `
+                    <div class="irregularities-list ${status}" style="margin-top:15px;">
+                        <strong>⚠️ Irregularities Summary:</strong>
+                        <div style="margin-top:10px;">
+                            ${criticalCount > 0 ? `
+                                <span style="background:#dc3545; color:white; padding:3px 10px; border-radius:15px; margin-right:10px;">
+                                    Critical: ${criticalCount}
+                                </span>
+                            ` : ''}
+                            ${warningCount > 0 ? `
+                                <span style="background:#ffc107; padding:3px 10px; border-radius:15px;">
+                                    Warnings: ${warningCount}
+                                </span>
+                            ` : ''}
+                        </div>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }).join('');
+    
+    if (filteredAgents.length === 0) {
+        list.innerHTML = '<p style="text-align:center; padding:40px; color:#666;">No agents match your criteria</p>';
+    }
+}
+
+// Render current view
+function renderView() {
+    updateOverallStats();
+    
+    switch(currentTab) {
+        case 'comparison':
+            document.getElementById("comparisonView").style.display = "grid";
+            document.getElementById("stationsView").style.display = "none";
+            document.getElementById("agentsView").style.display = "none";
+            renderComparison();
+            break;
+        case 'stations':
+            document.getElementById("comparisonView").style.display = "none";
+            document.getElementById("stationsView").style.display = "block";
+            document.getElementById("agentsView").style.display = "none";
+            renderStations();
+            break;
+        case 'agents':
+            document.getElementById("comparisonView").style.display = "none";
+            document.getElementById("stationsView").style.display = "none";
+            document.getElementById("agentsView").style.display = "block";
+            renderAgents();
+            break;
+    }
+}
+
+// Event Listeners
+document.getElementById("searchInput").addEventListener("input", (e) => {
+    currentSearch = e.target.value;
+    renderView();
+});
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+        if (e.target.closest('.filter-group')) {
+            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentFilter = btn.dataset.filter;
+            renderView();
+        }
+    });
+});
+
+document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentTab = tab.dataset.tab;
+        renderView();
+    });
+});
+
+// Initialize
+init();
+
+// Auto-refresh every 30 seconds
+setInterval(async () => {
+    await loadResults();
+    renderView();
+}, 30000);
+
+</script>
+</body>
+</html>
