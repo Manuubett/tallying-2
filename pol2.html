@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muminji Ward – only stations WITH agent</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #f5f7fa;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    padding: 1rem;
+    line-height: 1.4;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  /* header only section – total stations & candidates */
+  .header-section {
+    background: white;
+    border-radius: 24px;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    margin-bottom: 1.8rem;
+    border: 1px solid #eef2f6;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+  }
+  .title h1 {
+    color: #0B3D2E;
+    font-size: 1.9rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .title p {
+    color: #4b5563;
+    font-size: 0.9rem;
+    margin-top: 0.2rem;
+  }
+  .header-badges {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+  }
+  .badge-item {
+    background: #f0f4f9;
+    padding: 0.7rem 1.6rem;
+    border-radius: 60px;
+    text-align: center;
+    min-width: 130px;
+    box-shadow: inset 0 0 0 1px rgba(11,61,46,0.1);
+  }
+  .badge-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #2d4d6a;
+    font-weight: 600;
+  }
+  .badge-value {
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #0B3D2E;
+  }
+  .badge-note {
+    font-size: 0.7rem;
+    color: #5e6f88;
+  }
+  .candidate-mini-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.2rem;
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 2px dashed #cbd5e1;
+  }
+  .candidate-chip {
+    background: white;
+    border-radius: 40px;
+    padding: 0.3rem 1rem 0.3rem 0.8rem;
+    border: 1px solid #d4e0e9;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #1e2f44;
+  }
+  .candidate-chip span.party {
+    background: #0B3D2E;
+    color: white;
+    padding: 0.2rem 0.6rem;
+    border-radius: 30px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    margin-left: 0.2rem;
+  }
+  .btn-group {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+  }
+  .btn {
+    padding: 0.6rem 1.3rem;
+    border: none;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: #0B3D2E;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    transition: 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .btn-outline {
+    background: white;
+    border: 1px solid #0B3D2E;
+    color: #0B3D2E;
+  }
+  .btn:hover { opacity: 0.85; }
+
+  /* table – only rows with agent shown */
+  .table-wrapper {
+    background: white;
+    border-radius: 24px;
+    padding: 0.1rem 0 0 0;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.02);
+    border: 1px solid #edf2f7;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    min-width: 1100px;
+  }
+  th {
+    background: #f8fbfe;
+    color: #1e3a5f;
+    font-weight: 600;
+    padding: 0.8rem 0.4rem;
+    white-space: nowrap;
+    border-bottom: 2px solid #cbd5e1;
+  }
+  td {
+    padding: 0.6rem 0.4rem;
+    border-bottom: 1px solid #e9edf2;
+    vertical-align: middle;
+  }
+  .station-name {
+    font-weight: 600;
+    color: #0B3D2E;
+  }
+  .agent-info {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .agent-phone {
+    color: #5f6c80;
+    font-size: 0.7rem;
+  }
+  .vote-number {
+    font-weight: 600;
+    color: #0d462f;
+  }
+  .total-row {
+    background: #f2f6fb;
+    font-weight: 600;
+  }
+  .total-row td {
+    border-bottom: 2px solid #a0b8cc;
+  }
+  .filter-bar {
+    display: flex;
+    gap: 1rem;
+    margin: 1.2rem 0 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-group {
+    flex: 1 1 180px;
+  }
+  .filter-group input,
+  .filter-group select {
+    width: 100%;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 30px;
+    font-size: 0.8rem;
+  }
+  .filter-group label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #2c3e50;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  .summary-mini {
+    margin-top: 1rem;
+    display: flex;
+    gap: 2rem;
+    background: #f1f6fb;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+  }
+  .no-agent-msg {
+    text-align: center;
+    padding: 2rem;
+    color: #6c757d;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- *****  HEADER ONLY – total stations & candidates ***** -->
+  <div class="header-section">
+    <div class="header-top">
+      <div class="title">
+        <h1>🗳️ Muminji Ward · with agent only</h1>
+        <p>🔹 header: total stations & candidates · table hides stations without agent</p>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-outline" onclick="refreshData()">↻ refresh</button>
+        <button class="btn" onclick="exportToCSV()">📥 csv</button>
+      </div>
+    </div>
+
+    <div class="header-badges">
+      <div class="badge-item">
+        <div class="badge-label">🗺️ total polling stations</div>
+        <div class="badge-value" id="totalStationsHeader">26</div>
+        <div class="badge-note" id="reportedHint">0 reported</div>
+      </div>
+      <div class="badge-item">
+        <div class="badge-label">👥 number of candidates</div>
+        <div class="badge-value" id="totalCandidatesHeader">7</div>
+        <div class="badge-note">7 contestants</div>
+      </div>
+    </div>
+
+    <!-- candidate chips (header) -->
+    <div class="candidate-mini-grid" id="candidateChipContainer"></div>
+  </div>
+
+  <!-- filter bar -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label>🔍 search station</label>
+      <input type="text" id="searchStation" placeholder="name..." onkeyup="filterResults()">
+    </div>
+    <div class="filter-group">
+      <label>📌 reporting</label>
+      <select id="filterStatus" onchange="filterResults()">
+        <option value="all">all stations (with agent)</option>
+        <option value="reported">reported</option>
+        <option value="pending">pending</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>⚡ sort by</label>
+      <select id="sortBy" onchange="filterResults()">
+        <option value="station">station name</option>
+        <option value="votes">votes (high↓)</option>
+        <option value="turnout">turnout %</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- COMPACT TABLE – only rows WITH agent -->
+  <div class="table-wrapper">
+    <table id="resultsTable">
+      <thead id="tableHeader">
+        <tr>
+          <th>polling station</th>
+          <th>agent contact</th>
+          <th>registered</th>
+          <!-- candidate columns injected here -->
+          <!-- then rejected / total cast / turnout -->
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="20" style="text-align:center;padding:2rem;">loading ...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="summary-mini" id="miniTotals">
+    <span>⚡ totals for displayed rows (only stations with agent)</span>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCJEJGa_GBufklAc7gl9-TjjBbpxao7_J8",
+  authDomain: "tallying-9df93.firebaseapp.com",
+  projectId: "tallying-9df93",
+  storageBucket: "tallying-9df93.firebasestorage.app",
+  messagingSenderId: "753383473885",
+  appId: "1:753383473885:web:233b745b693f3af1985134"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ----- candidates (same)
+const candidates = [
+  { name: "Boniface Kariuki (DEP)", party: "DEP", short: "B.Kariuki" },
+  { name: "John Nyaga (UPA)", party: "UPA", short: "J.Nyaga" },
+  { name: "Cosmas Njeru (NEDP)", party: "NEDP", short: "C.Njeru" },
+  { name: "Joseph Ngari (UMP)", party: "UMP", short: "J.Ngari" },
+  { name: "Peterson Njeru (UDA)", party: "UDA", short: "P.Njeru" },
+  { name: "Charles Kiura (TWA)", party: "TWA", short: "C.Kiura" },
+  { name: "Zachary Mbogo (KMM)", party: "KMM", short: "Z.Mbogo" }
+];
+
+const pollingStations = [
+  {id:"MM001", name:"Kivue Primary School", voters:686},
+  {id:"MM002", name:"Mbarwari Primary School", voters:586},
+  {id:"MM003", name:"Cieria Primary School", voters:492},
+  {id:"MM004", name:"Ndutori Primary School", voters:486},
+  {id:"MM005", name:"Michegethiu Primary School", voters:471},
+  {id:"MM006", name:"Gangara Primary School A", voters:469},
+  {id:"MM007", name:"Gangara Primary School B", voters:469},
+  {id:"MM008", name:"Nguthi Primary School", voters:441},
+  {id:"MM009", name:"Kiamungongo Primary School", voters:435},
+  {id:"MM010", name:"Itiira Primary School A", voters:417},
+  {id:"MM011", name:"Itiira Primary School B", voters:416},
+  {id:"MM012", name:"Karimari Primary School", voters:404},
+  {id:"MM013", name:"Ngiirî Primary School A", voters:402},
+  {id:"MM014", name:"Ngiirî Primary School B", voters:401},
+  {id:"MM015", name:"Karambari Primary School", voters:386},
+  {id:"MM016", name:"Kirie Primary School A", voters:377},
+  {id:"MM017", name:"Kirie Primary School B", voters:377},
+  {id:"MM018", name:"Gatakari Primary School", voters:338},
+  {id:"MM019", name:"Rwagori Primary School", voters:278},
+  {id:"MM020", name:"Mukororia Primary School", voters:272},
+  {id:"MM021", name:"Kavui Primary School", voters:232},
+  {id:"MM022", name:"Kandomba Primary School", voters:229},
+  {id:"MM023", name:"Gatothia Primary School", voters:164},
+  {id:"MM024", name:"Kianjogu Primary School", voters:148},
+  {id:"MM025", name:"Kathutheri Primary School", voters:142},
+  {id:"MM026", name:"Mianjatiri Primary School", voters:131}
+];
+
+let resultsData = {};
+let agentsData = {};
+
+// inject candidate columns into thead
+function buildTableHeader() {
+  const theadRow = document.querySelector('#tableHeader tr');
+  while (theadRow.children.length > 3) theadRow.removeChild(theadRow.lastChild);
+  const registeredTh = theadRow.children[2];
+  candidates.forEach(c => {
+    const th = document.createElement('th');
+    th.className = 'candidate-col';
+    th.innerHTML = `${c.short}<br><span style="font-weight:400;font-size:0.7rem;">${c.party}</span>`;
+    theadRow.insertBefore(th, registeredTh.nextSibling);
+  });
+  ['Rejected','Total cast','Turnout %'].forEach(text => {
+    const th = document.createElement('th');
+    th.textContent = text;
+    th.style.whiteSpace = 'nowrap';
+    theadRow.appendChild(th);
+  });
+}
+buildTableHeader();
+
+// fill candidate chips in header
+function renderCandidateChips() {
+  const container = document.getElementById('candidateChipContainer');
+  container.innerHTML = '';
+  candidates.forEach(c => {
+    const chip = document.createElement('div');
+    chip.className = 'candidate-chip';
+    chip.innerHTML = `${c.short} <span class="party">${c.party}</span>`;
+    container.appendChild(chip);
+  });
+}
+renderCandidateChips();
+
+// load agents & results
+async function loadAgents() {
+  try {
+    const snap = await getDocs(collection(db, "agents"));
+    agentsData = {};
+    snap.forEach(doc => agentsData[doc.id] = doc.data());
+  } catch (e) { console.warn(e); }
+}
+
+async function loadResults() {
+  try {
+    const snap = await getDocs(collection(db, "results"));
+    resultsData = {};
+    snap.forEach(doc => resultsData[doc.id] = doc.data());
+  } catch (e) { console.warn(e); }
+}
+
+// main render – ONLY stations that have an agent
+let lastFiltered = [];
+
+async function renderTable() {
+  await loadAgents();
+  await loadResults();
+
+  // build list with agent info – but we will FILTER OUT stations without agent
+  const allWithAgent = pollingStations
+    .map(s => {
+      const result = resultsData[s.id];
+      // find agent for this station
+      const agent = Object.values(agentsData).find(a => a?.stationId === s.id);
+      return { ...s, result, agent, status: result ? 'reported' : 'pending' };
+    })
+    .filter(s => s.agent !== undefined && s.agent !== null);   // <--- ONLY STATIONS WITH AGENT
+
+  const search = document.getElementById('searchStation').value.toLowerCase();
+  const statusFilter = document.getElementById('filterStatus').value;
+  const sort = document.getElementById('sortBy').value;
+
+  let filtered = allWithAgent.filter(s => {
+    if (search && !s.name.toLowerCase().includes(search)) return false;
+    if (statusFilter === 'reported' && !s.result) return false;
+    if (statusFilter === 'pending' && s.result) return false;
+    return true;
+  });
+
+  // sort
+  filtered.sort((a,b) => {
+    if (sort === 'station') return a.name.localeCompare(b.name);
+    if (sort === 'votes') {
+      const av = a.result?.totalCast || 0;
+      const bv = b.result?.totalCast || 0;
+      return bv - av;
+    }
+    if (sort === 'turnout') {
+      const at = a.result ? (a.result.totalCast / a.voters * 100) : -1;
+      const bt = b.result ? (b.result.totalCast / b.voters * 100) : -1;
+      return bt - at;
+    }
+    return 0;
+  });
+
+  lastFiltered = filtered;
+
+  // update header (total stations still 26, but we show agent count)
+  document.getElementById('totalStationsHeader').innerText = pollingStations.length;
+  const totalWithAgent = allWithAgent.length;  // stations that have agent
+  const reportedWithAgent = allWithAgent.filter(s => s.result).length;
+  document.getElementById('reportedHint').innerHTML = 
+    `${reportedWithAgent} reported · ${totalWithAgent - reportedWithAgent} pending · (all with agent)`;
+  document.getElementById('totalCandidatesHeader').innerText = candidates.length;
+
+  const tbody = document.getElementById('tableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="20" class="no-agent-msg">🚫 No polling stations with agent match filters</td></tr>';
+    document.getElementById('miniTotals').innerHTML = '<span>no agent stations to display</span>';
+    return;
+  }
+
+  let html = '';
+  filtered.forEach(s => {
+    const totalCast = s.result?.totalCast || 0;
+    const turnout = s.result ? ((totalCast / s.voters)*100).toFixed(1) : '-';
+    html += '<tr>';
+    // station
+    html += `<td><span class="station-name">${s.name}</span><br><small>${s.id}</small></td>`;
+    // agent (always present because we filtered)
+    html += `<td class="agent-info"><span class="agent-name">${s.agent?.fullName || 'N/A'}</span><br><span class="agent-phone">📞${s.agent?.phone || '—'}</span></td>`;
+    // registered
+    html += `<td class="vote-number">${s.voters}</td>`;
+    // candidate votes
+    candidates.forEach(c => {
+      const v = s.result?.votes?.[c.name] || 0;
+      html += `<td class="vote-number">${v}</td>`;
+    });
+    // rejected, totalcast, turnout
+    html += `<td>${s.result?.rejected || 0}</td>`;
+    html += `<td class="vote-number">${totalCast}</td>`;
+    html += `<td>${turnout}%</td>`;
+    html += '</tr>';
+  });
+
+  // totals row (only for filtered stations with agent)
+  const totReg = filtered.reduce((a,s)=> a + s.voters,0);
+  const totCast = filtered.reduce((a,s)=> a + (s.result?.totalCast || 0),0);
+  const totRej = filtered.reduce((a,s)=> a + (s.result?.rejected || 0),0);
+  const avgTurn = totReg ? ((totCast/totReg)*100).toFixed(1) : 0;
+
+  html += '<tr class="total-row">';
+  html += '<td colspan="2"><strong>totals (with agent)</strong></td>';
+  html += `<td><strong>${totReg}</strong></td>`;
+  candidates.forEach(c => {
+    const sum = filtered.reduce((a,s)=> a + (s.result?.votes?.[c.name] || 0),0);
+    html += `<td><strong>${sum}</strong></td>`;
+  });
+  html += `<td><strong>${totRej}</strong></td>`;
+  html += `<td><strong>${totCast}</strong></td>`;
+  html += `<td><strong>${avgTurn}%</strong></td>`;
+  html += '</tr>';
+
+  tbody.innerHTML = html;
+
+  document.getElementById('miniTotals').innerHTML = `
+    <span>📊 ${filtered.length} stations with agent · registered ${totReg} · cast ${totCast} · turnout ${avgTurn}%</span>
+  `;
+}
+
+// global functions
+window.filterResults = () => renderTable();
+window.refreshData = () => renderTable();
+
+window.exportToCSV = function() {
+  if (!lastFiltered.length) {
+    alert('No data to export');
+    return;
+  }
+  const headers = ['Station','ID','Agent','Registered', ...candidates.map(c=>c.short), 'Rejected','Total cast','Turnout %'];
+  const rows = lastFiltered.map(s => {
+    const row = [s.name, s.id, s.agent?.fullName||'—', s.voters];
+    candidates.forEach(c => row.push(s.result?.votes?.[c.name] || 0));
+    row.push(s.result?.rejected || 0, s.result?.totalCast || 0, s.result ? ((s.result.totalCast/s.voters)*100).toFixed(1) : 0);
+    return row;
+  });
+  // total row
+  const totReg = lastFiltered.reduce((a,s)=>a+s.voters,0);
+  const totCast = lastFiltered.reduce((a,s)=>a+(s.result?.totalCast||0),0);
+  const totalRow = ['TOTAL','','', totReg];
+  candidates.forEach(c => totalRow.push(lastFiltered.reduce((a,s)=>a+(s.result?.votes?.[c.name]||0),0)));
+  totalRow.push(lastFiltered.reduce((a,s)=>a+(s.result?.rejected||0),0), totCast, totReg ? ((totCast/totReg)*100).toFixed(1) : 0);
+  rows.push(totalRow);
+
+  const csv = [headers, ...rows].map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `muminji_with_agent.csv`;
+  a.click();
+};
+
+// initial render
+await renderTable();
+setInterval(() => { refreshData(); }, 30000);
+
+</script>
+</body>
+</html>
