@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muminji Ward – Live Results</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body{
+    background:#f5f7fa;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.card{
+    border-radius:16px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+thead th{
+    background:#0B3D2E;
+    color:white;
+    font-weight: 500;
+    padding: 15px 10px;
+}
+.progress{
+    height:24px;
+    border-radius: 12px;
+    background-color: #e9ecef;
+}
+.progress-bar{
+    border-radius: 12px;
+    background: linear-gradient(90deg, #0B3D2E 0%, #1a6b4e 100%);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+.winner-banner{
+    display:none;
+    font-size:24px;
+    font-weight:bold;
+    padding: 20px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0B3D2E 0%, #1a6b4e 100%);
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+}
+
+/* Candidate row styling */
+.candidate-row {
+    transition: all 0.3s ease;
+}
+.candidate-row:hover {
+    transform: translateX(5px);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+.candidate-row.table-success {
+    background: linear-gradient(90deg, #d4edda 0%, #c3e6cb 100%);
+}
+
+.candidate-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 8px 0;
+}
+
+.candidate-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #0B3D2E;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    background: white;
+}
+
+.candidate-details {
+    text-align: left;
+}
+
+.candidate-name {
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 2px;
+}
+
+.candidate-party {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+/* Summary stats styling */
+.stat-box {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid #dee2e6;
+    transition: all 0.3s ease;
+}
+.stat-box:hover {
+    background: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-color: #0B3D2E;
+}
+.stat-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 5px;
+}
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #0B3D2E;
+}
+.stat-unit {
+    font-size: 1rem;
+    color: #6c757d;
+    margin-left: 5px;
+}
+
+/* Chart styling */
+.chart-container {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+    border: 1px solid #dee2e6;
+}
+
+/* Progress bar styling */
+.progress-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.progress-percent {
+    min-width: 50px;
+    font-weight: 600;
+    color: #0B3D2E;
+}
+
+/* Vote count styling */
+.vote-count {
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #0B3D2E;
+}
+
+/* Irregularities styling */
+.irregularities-section {
+    margin-top: 30px;
+    border-top: 2px solid #dee2e6;
+    padding-top: 20px;
+}
+
+.irregularities-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.irregularities-header h5 {
+    margin: 0;
+    color: #0B3D2E;
+    font-weight: 600;
+}
+
+.irregularity-badge {
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.badge-critical {
+    background-color: #dc3545;
+    color: white;
+}
+
+.badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.station-irregularities {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-left: 4px solid;
+    transition: all 0.2s ease;
+}
+
+.station-irregularities:hover {
+    transform: translateX(5px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.station-irregularities.critical {
+    border-left-color: #dc3545;
+    background: #fff5f5;
+}
+
+.station-irregularities.warning {
+    border-left-color: #ffc107;
+    background: #fff9e6;
+}
+
+.station-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.station-name {
+    font-weight: 600;
+    color: #212529;
+}
+
+.station-status {
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.status-critical {
+    background: #dc3545;
+    color: white;
+}
+
+.status-warning {
+    background: #ffc107;
+    color: #212529;
+}
+
+.irregularity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.irregularity-list li {
+    font-size: 0.9rem;
+    padding: 4px 0;
+    padding-left: 20px;
+    position: relative;
+    color: #495057;
+}
+
+.irregularity-list li:before {
+    content: "⚠️";
+    position: absolute;
+    left: 0;
+    color: #dc3545;
+}
+
+.irregularity-list li.warning:before {
+    content: "⚠️";
+    color: #ffc107;
+}
+
+.irregularity-list li.critical:before {
+    content: "🚨";
+    color: #dc3545;
+}
+
+.irregularity-stats {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.irregularity-stat-box {
+    flex: 1;
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.irregularity-stat-box.critical {
+    border: 1px solid #dc3545;
+}
+
+.irregularity-stat-box.warning {
+    border: 1px solid #ffc107;
+}
+
+.irregularity-stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.irregularity-stat-number.critical {
+    color: #dc3545;
+}
+
+.irregularity-stat-number.warning {
+    color: #ffc107;
+}
+
+.irregularity-stat-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+@media (max-width: 768px) {
+    .candidate-avatar {
+        width: 40px;
+        height: 40px;
+    }
+    .stat-value {
+        font-size: 1.4rem;
+    }
+    .candidate-name {
+        font-size: 0.9rem;
+    }
+    .irregularity-stats {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container mt-4 mb-4">
+  <div class="card shadow p-4">
+
+    <h4 class="text-center mb-4" style="color: #0B3D2E; font-weight: 700;">
+      🗳️ Muminji Ward By-Election 2026 – Live Results
+    </h4>
+
+    <!-- Winner Banner -->
+    <div id="winnerBanner" class="alert text-center winner-banner"></div>
+
+    <!-- Buttons -->
+    <div class="d-flex justify-content-end gap-2 mb-4">
+      <a href="pol.html" class="btn btn-dark">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-building" viewBox="0 0 16 16">
+          <path d="M4 2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm3.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1zM4 5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zM7.5 5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1zm2.5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zM4.5 8a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1zm2.5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm3.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1z"/>
+        </svg>
+        Polling Stations Breakdown
+      </a>
+      <button class="btn btn-success" id="downloadPDF">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-pdf" viewBox="0 0 16 16">
+          <path d="M4 0h5.293A1 1 0 0 1 10 .293L13.707 4a1 1 0 0 1 .293.707V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zm5.5 1.5v2a1 1 0 0 0 1 1h2l-3-3zM4 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5L9.5 1H8v2.5A1.5 1.5 0 0 1 6.5 5h-2A1.5 1.5 0 0 1 3 3.5v-2A1.5 1.5 0 0 1 4.5 0h.5v1z"/>
+        </svg>
+        Download PDF
+      </button>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-6">
+        <div class="stat-box">
+          <div class="stat-label">Stations Reported</div>
+          <div class="stat-value">
+            <span id="stationsReported">0</span><span class="stat-unit">/26</span>
+          </div>
+          <div class="progress mt-2" style="height: 6px;">
+            <div id="reportingBar" class="progress-bar bg-success" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-box">
+          <div class="stat-label">Total Votes Cast</div>
+          <div class="stat-value" id="totalVotes">0</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-box">
+          <div class="stat-label">Overall Turnout</div>
+          <div class="stat-value"><span id="overallTurnout">0</span><span class="stat-unit">%</span></div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-box">
+          <div class="stat-label">Leading Margin</div>
+          <div class="stat-value"><span id="margin">0</span><span class="stat-unit">votes</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead>
+          <tr>
+            <th style="width: 40%;">Candidate</th>
+            <th style="width: 15%;">Votes</th>
+            <th style="width: 15%;">% Share</th>
+            <th style="width: 30%;">Progress</th>
+          </tr>
+        </thead>
+        <tbody id="resultsTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-container">
+      <canvas id="resultsChart" height="100"></canvas>
+    </div>
+
+    <!-- Irregularities Section -->
+    <div class="irregularities-section">
+      <div class="irregularities-header">
+        <h5>🚨 Irregularities Detected</h5>
+        <span class="irregularity-badge" id="totalIrregularities">0 total</span>
+      </div>
+
+      <!-- Irregularity Stats -->
+      <div class="irregularity-stats">
+        <div class="irregularity-stat-box critical">
+          <div class="irregularity-stat-number critical" id="criticalCount">0</div>
+          <div class="irregularity-stat-label">Critical Issues</div>
+        </div>
+        <div class="irregularity-stat-box warning">
+          <div class="irregularity-stat-number warning" id="warningCount">0</div>
+          <div class="irregularity-stat-label">Warnings</div>
+        </div>
+        <div class="irregularity-stat-box">
+          <div class="irregularity-stat-number" id="affectedStations">0</div>
+          <div class="irregularity-stat-label">Affected Stations</div>
+        </div>
+      </div>
+
+      <!-- Stations with Irregularities -->
+      <div id="irregularitiesList"></div>
+      
+      <!-- No irregularities message -->
+      <div id="noIrregularities" class="text-center text-muted py-4" style="display: none;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-check-circle mb-2" viewBox="0 0 16 16">
+          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+          <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/>
+        </svg>
+        <p class="mb-0">No irregularities detected in any polling station</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Notification Sound -->
+<audio id="updateSound">
+  <source src="https://assets.mixkit.co/sfx/preview/mixkit-software-interface-start-2574.mp3" type="audio/mpeg">
+</audio>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyCJEJGa_GBufklAc7gl9-TjjBbpxao7_J8",
+  authDomain: "tallying-9df93.firebaseapp.com",
+  projectId: "tallying-9df93",
+  storageBucket: "tallying-9df93.firebasestorage.app",
+  messagingSenderId: "753383473885",
+  appId: "1:753383473885:web:233b745b693f3af1985134",
+  measurementId: "G-M8M50CKTN3"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Candidates with profile photos
+const candidates = [
+    {
+        name: "Boniface Kariuki (DEP)",
+        party: "DEP",
+        photo: "https://i.ibb.co/bMQZfjTr/IMG-20260205-WA0007.jpg",
+        color: "#007bff"
+    },
+    {
+        name: "John Nyaga (UPA)",
+        party: "UPA",
+        photo: "https://via.placeholder.com/60/28a745/ffffff?text=JN",
+        color: "#28a745"
+    },
+    {
+        name: "Cosmas Njeru (NEDP)",
+        party: "NEDP",
+        photo: "https://via.placeholder.com/60/dc3545/ffffff?text=CN",
+        color: "#dc3545"
+    },
+    {
+        name: "Joseph Ngari (UMP)",
+        party: "UMP",
+        photo: "https://via.placeholder.com/60/ffc107/000000?text=JN",
+        color: "#ffc107"
+    },
+    {
+        name: "Peterson Njeru (UDA)",
+        party: "UDA",
+        photo: "https://via.placeholder.com/60/17a2b8/ffffff?text=PN",
+        color: "#17a2b8"
+    },
+    {
+        name: "Charles Kiura (TWA)",
+        party: "TWA",
+        photo: "https://via.placeholder.com/60/6c757d/ffffff?text=CK",
+        color: "#6c757d"
+    },
+    {
+        name: "Zachary Mbogo (KMM)",
+        party: "KMM",
+        photo: "https://via.placeholder.com/60/343a40/ffffff?text=ZM",
+        color: "#343a40"
+    }
+];
+
+// Initialize Table with profile pictures
+const resultsTable = document.getElementById("resultsTable");
+candidates.forEach(candidate => {
+    resultsTable.innerHTML += `
+        <tr id="row-${candidate.name.replace(/\s+/g, '-')}" class="candidate-row">
+            <td>
+                <div class="candidate-info">
+                    <img src="${candidate.photo}" 
+                         alt="${candidate.name}" 
+                         class="candidate-avatar"
+                         onerror="this.src='https://via.placeholder.com/60/6c757d/ffffff?text=?'">
+                    <div class="candidate-details">
+                        <div class="candidate-name">${candidate.name}</div>
+                        <div class="candidate-party">Party: ${candidate.party}</div>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <span class="vote-count" id="votes-${candidate.name.replace(/\s+/g, '-')}">0</span>
+            </td>
+            <td>
+                <span id="percent-${candidate.name.replace(/\s+/g, '-')}">0%</span>
+            </td>
+            <td>
+                <div class="progress-wrapper">
+                    <div class="progress flex-grow-1">
+                        <div class="progress-bar" 
+                             id="bar-${candidate.name.replace(/\s+/g, '-')}" 
+                             style="width:0%; background: ${candidate.color};"></div>
+                    </div>
+                    <span class="progress-percent" id="percent-label-${candidate.name.replace(/\s+/g, '-')}">0%</span>
+                </div>
+            </td>
+        </tr>
+    `;
+});
+
+const totalRegisteredVoters = 9849;
+const totalStations = 26;
+
+// Chart Setup with candidate colors
+const ctx = document.getElementById("resultsChart");
+const resultsChart = new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: candidates.map(c => c.name.split(' ')[0]), // Use first name only for chart
+    datasets: [{
+      label: 'Votes',
+      data: Array(candidates.length).fill(0),
+      backgroundColor: candidates.map(c => c.color + '80'), // Add transparency
+      borderColor: candidates.map(c => c.color),
+      borderWidth: 1,
+      borderRadius: 6
+    }]
+  },
+  options: { 
+    responsive: true, 
+    plugins: { 
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (context) => {
+            return `Votes: ${context.raw.toLocaleString()}`;
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          callback: function(value) {
+            return value.toLocaleString();
+          }
+        }
+      }
+    }
+  }
+});
+
+let previousTotalVotes = 0;
+
+onSnapshot(collection(db, "results"), (snapshot) => {
+
+  let totalVotes = 0;
+  let votesPerCandidate = {};
+  candidates.forEach(c => votesPerCandidate[c.name] = 0);
+  
+  // Store stations with irregularities
+  let stationsWithIssues = [];
+  let criticalCount = 0;
+  let warningCount = 0;
+
+  snapshot.forEach(doc => {
+    const data = doc.data();
+    totalVotes += data.totalCast || 0;
+
+    candidates.forEach(c => {
+      votesPerCandidate[c.name] += (data.votes?.[c.name] || 0);
+    });
+    
+    // Collect irregularity data
+    if (data.irregularities && data.irregularities.length > 0) {
+      stationsWithIssues.push({
+        stationId: doc.id,
+        stationName: data.stationName || doc.id,
+        status: data.status || 'warning',
+        irregularities: data.irregularities
+      });
+      
+      if (data.status === 'critical') {
+        criticalCount++;
+      } else if (data.status === 'warning') {
+        warningCount++;
+      }
+    }
+  });
+
+  // Update irregularities display
+  updateIrregularitiesDisplay(stationsWithIssues, criticalCount, warningCount);
+
+  // ===== LIVE NOTIFICATION SOUND =====
+  if(totalVotes > previousTotalVotes){
+    document.getElementById("updateSound").play();
+  }
+  previousTotalVotes = totalVotes;
+
+  // ===== LEADING CANDIDATE + MARGIN =====
+  let sorted = Object.entries(votesPerCandidate).sort((a,b)=>b[1]-a[1]);
+  let leader = sorted[0][0];
+  let second = sorted[1] ? sorted[1][1] : 0;
+  let margin = sorted[0][1] - second;
+  document.getElementById("margin").innerText = margin.toLocaleString();
+
+  // Remove previous highlights
+  candidates.forEach(c => {
+    const rowId = `row-${c.name.replace(/\s+/g, '-')}`;
+    document.getElementById(rowId).classList.remove("table-success");
+  });
+  
+  // Highlight leader
+  const leaderRowId = `row-${leader.replace(/\s+/g, '-')}`;
+  document.getElementById(leaderRowId).classList.add("table-success");
+
+  // ===== UPDATE TABLE =====
+  candidates.forEach((c, index) => {
+    const safeName = c.name.replace(/\s+/g, '-');
+    const votes = votesPerCandidate[c.name];
+    
+    document.getElementById(`votes-${safeName}`).innerText = votes.toLocaleString();
+    
+    const percent = totalVotes > 0 ? ((votes / totalVotes) * 100).toFixed(2) : 0;
+    document.getElementById(`percent-${safeName}`).innerText = `${percent}%`;
+    document.getElementById(`percent-label-${safeName}`).innerText = `${percent}%`;
+    document.getElementById(`bar-${safeName}`).style.width = `${percent}%`;
+    
+    resultsChart.data.datasets[0].data[index] = votes;
+  });
+  resultsChart.update();
+
+  // ===== SUMMARY =====
+  document.getElementById("totalVotes").innerText = totalVotes.toLocaleString();
+  document.getElementById("overallTurnout").innerText = ((totalVotes / totalRegisteredVoters) * 100).toFixed(2);
+  document.getElementById("stationsReported").innerText = snapshot.size;
+
+  const reportPercent = ((snapshot.size / totalStations) * 100).toFixed(1);
+  document.getElementById("reportingBar").style.width = reportPercent + "%";
+
+  // ===== WINNER DECLARATION =====
+  const banner = document.getElementById("winnerBanner");
+  if(snapshot.size == totalStations){
+    const winner = candidates.find(c => c.name === leader);
+    banner.style.display = "block";
+    banner.innerHTML = `
+        <div class="d-flex align-items-center justify-content-center gap-3">
+            <img src="${winner.photo}" alt="${winner.name}" style="width: 60px; height: 60px; border-radius: 50%; border: 3px solid white;">
+            <div>
+                🎉 WINNER DECLARED: ${winner.name}<br>
+                <small>with ${votesPerCandidate[leader].toLocaleString()} votes (${((votesPerCandidate[leader]/totalVotes)*100).toFixed(2)}%)</small>
+            </div>
+        </div>
+    `;
+  } else {
+    banner.style.display = "none";
+  }
+
+});
+
+// Function to update irregularities display
+function updateIrregularitiesDisplay(stations, critical, warning) {
+  const irregularitiesList = document.getElementById("irregularitiesList");
+  const noIrregularities = document.getElementById("noIrregularities");
+  const totalIrregularitiesSpan = document.getElementById("totalIrregularities");
+  const criticalCountSpan = document.getElementById("criticalCount");
+  const warningCountSpan = document.getElementById("warningCount");
+  const affectedStationsSpan = document.getElementById("affectedStations");
+  
+  // Update stats
+  totalIrregularitiesSpan.innerText = `${stations.length} total`;
+  criticalCountSpan.innerText = critical;
+  warningCountSpan.innerText = warning;
+  affectedStationsSpan.innerText = stations.length;
+  
+  if (stations.length === 0) {
+    irregularitiesList.innerHTML = '';
+    noIrregularities.style.display = 'block';
+    return;
+  }
+  
+  noIrregularities.style.display = 'none';
+  
+  // Sort stations by severity (critical first)
+  stations.sort((a, b) => {
+    if (a.status === 'critical' && b.status !== 'critical') return -1;
+    if (a.status !== 'critical' && b.status === 'critical') return 1;
+    return 0;
+  });
+  
+  // Build HTML
+  let html = '';
+  stations.forEach(station => {
+    const statusClass = station.status === 'critical' ? 'critical' : 'warning';
+    html += `
+      <div class="station-irregularities ${statusClass}">
+        <div class="station-header">
+          <span class="station-name">${station.stationName}</span>
+          <span class="station-status status-${statusClass}">${station.status.toUpperCase()}</span>
+        </div>
+        <ul class="irregularity-list">
+    `;
+    
+    station.irregularities.forEach(irr => {
+      const irrClass = irr.includes('OVER VOTING') || irr.includes('above 100%') ? 'critical' : 'warning';
+      html += `<li class="${irrClass}">${irr}</li>`;
+    });
+    
+    html += `
+        </ul>
+      </div>
+    `;
+  });
+  
+  irregularitiesList.innerHTML = html;
+}
+
+// ===== DOWNLOAD PDF =====
+document.getElementById("downloadPDF").addEventListener("click", () => {
+  const element = document.querySelector(".card");
+  
+  // Clone for PDF
+  const pdfElement = element.cloneNode(true);
+  
+  // Ensure images are loaded
+  Promise.all(
+    Array.from(pdfElement.getElementsByTagName('img')).map(img => {
+      if (img.complete) return Promise.resolve();
+      return new Promise(resolve => {
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+    })
+  ).then(() => {
+    html2pdf().set({
+      margin: 0.5,
+      filename: 'Muminji-Ward-Live-Results.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { 
+        scale: 2,
+        logging: false,
+        useCORS: true,
+        allowTaint: false
+      },
+      jsPDF: { 
+        unit: 'in', 
+        format: 'a4', 
+        orientation: 'portrait' 
+      }
+    }).from(pdfElement).save();
+  });
+});
+
+// Format number helper
+function formatNumber(num) {
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
